@@ -7,7 +7,7 @@ const GESTE={premier:22,/* premier changement après avoir posé le doigt */demi
   delai:350,suite:60/* même sens, sans arrêt : attendre 350 ms puis 60 points de plus */};
 const IMG=opt.img||'img/jeu/',SON=opt.son||'son/',CARTES=opt.perso||'img/',BUTTE=36,CALME=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* joueurs : carte du carrousel, feuilles de course img/jeu/<id>.webp (3/4 gauche) et <id>-dos.webp ; trois = la vue de droite a sa propre feuille */
-const JOUEURS=[{id:'arnaud',cellule:1,nom:'Arnaud',carte:'1-arnaud.jpg?v=2',mot:'« Je cours. Maintenant, on m’a rattrapé. »'},
+const JOUEURS=[{id:'arnaud',cellule:1,nom:'Arnaud',carte:'1-arnaud.jpg?v=3',mot:'« Je cours. Maintenant, on m’a rattrapé. »'},
  {id:'max',cellule:1,nom:'Max',carte:'2-max.jpg?v=3',mot:'« C’était dans le plan. »'},
  {id:'basile',cellule:1,nom:'Basile',carte:'3-basile.jpg?v=2',mot:'« On la refait ? »'},
  {id:'flore',cellule:1,nom:'Flore',elle:1,carte:'4-flore.jpg?v=2',mot:'« J’étais avec Arnaud toute la soirée. »'},
