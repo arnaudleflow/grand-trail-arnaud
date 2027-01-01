@@ -11,7 +11,7 @@ const UNITE=REGLE?' $':' m',IMG=opt.img||'img/jeu/',SON=opt.son||'son/',CARTES=o
 const JOUEURS=[{id:'arnaud',cellule:1,nom:'Arnaud',carte:'1-arnaud.jpg?v=6',mot:'« Je cours. Maintenant, on m’a rattrapé. »'},
  {id:'max',cellule:1,nom:'Max',carte:'2-max.jpg?v=6',mot:'« C’était dans le plan. »'},
  {id:'basile',cellule:1,nom:'Basile',carte:'3-basile.jpg?v=6',mot:'« On la refait ? »'},
- {id:'flore',cellule:1,nom:'Flore',elle:1,carte:'4-flore.jpg?v=6',mot:'« J’étais avec Arnaud toute la soirée. »'},
+ {id:'flore',cellule:1,nom:'Flore',elle:1,carte:'4-flore.jpg?v=7',mot:'« J’étais avec Arnaud toute la soirée. »'},
  {id:'sintra',nom:'Sintra',elle:1,chat:1,cellule:1,taille:.8,carte:'5-sintra.jpg?v=6',mot:'Elle n’a rien dit.'},
  {nom:'l’Inconnu',carte:'6-inconnu.jpg?v=6',non:'Il ne court pas.'}];
 let J=JOUEURS[0];try{J=JOUEURS.find(j=>j.id&&j.id==localStorage.getItem('butte-joueur'))||J}catch(e){}
