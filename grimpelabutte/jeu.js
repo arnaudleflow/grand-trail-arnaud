@@ -8,12 +8,12 @@ const GESTE={premier:22,/* premier changement après avoir posé le doigt */demi
   delai:350,suite:60/* même sens, sans arrêt : attendre 350 ms puis 60 points de plus */};
 const UNITE=REGLE?' $':' m',IMG=opt.img||'img/jeu/',SON=opt.son||'son/',CARTES=opt.perso||'img/',BUTTE=36,CALME=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* joueurs : carte du carrousel, feuilles de course img/jeu/<id>.webp (3/4 gauche) et <id>-dos.webp ; trois = la vue de droite a sa propre feuille */
-const JOUEURS=[{id:'arnaud',cellule:1,nom:'Arnaud',carte:'1-arnaud.jpg?v=5',mot:'« Je cours. Maintenant, on m’a rattrapé. »'},
- {id:'max',cellule:1,nom:'Max',carte:'2-max.jpg?v=5',mot:'« C’était dans le plan. »'},
- {id:'basile',cellule:1,nom:'Basile',carte:'3-basile.jpg?v=5',mot:'« On la refait ? »'},
- {id:'flore',cellule:1,nom:'Flore',elle:1,carte:'4-flore.jpg?v=5',mot:'« J’étais avec Arnaud toute la soirée. »'},
- {id:'sintra',nom:'Sintra',elle:1,chat:1,cellule:1,taille:.8,carte:'5-sintra.jpg',mot:'Elle n’a rien dit.'},
- {nom:'l’Inconnu',carte:'6-inconnu.jpg',non:'Il ne court pas.'}];
+const JOUEURS=[{id:'arnaud',cellule:1,nom:'Arnaud',carte:'1-arnaud.jpg?v=6',mot:'« Je cours. Maintenant, on m’a rattrapé. »'},
+ {id:'max',cellule:1,nom:'Max',carte:'2-max.jpg?v=6',mot:'« C’était dans le plan. »'},
+ {id:'basile',cellule:1,nom:'Basile',carte:'3-basile.jpg?v=6',mot:'« On la refait ? »'},
+ {id:'flore',cellule:1,nom:'Flore',elle:1,carte:'4-flore.jpg?v=6',mot:'« J’étais avec Arnaud toute la soirée. »'},
+ {id:'sintra',nom:'Sintra',elle:1,chat:1,cellule:1,taille:.8,carte:'5-sintra.jpg?v=6',mot:'Elle n’a rien dit.'},
+ {nom:'l’Inconnu',carte:'6-inconnu.jpg?v=6',non:'Il ne court pas.'}];
 let J=JOUEURS[0];try{J=JOUEURS.find(j=>j.id&&j.id==localStorage.getItem('butte-joueur'))||J}catch(e){}
 const ET='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.200 7.400 8 .7-6.100 5.300 1.900 7.900L12 18.100 5 22.300l1.900-7.900L.8 9.100l8-.7z"/></svg>';
 const E=document.createElement('div');E.className='jb';E.hidden=true;E.setAttribute('role','dialog');E.setAttribute('aria-label','Mini-jeu : grimpe la Butte');
