@@ -1,11 +1,12 @@
 /* Mini-jeu de la Butte. Il court tout seul ; glisser à gauche ou à droite change de couloir.
    Usage : const jeu = jeuButte({img:'img/jeu/', perso:'img/', son:'son/', fermer:()=>{…}}); jeu.ouvrir(); */
+const REGLE=false;
 function jeuButte(opt={}){
 /* réglages du glissement, en points d'écran et en millisecondes */
 const GESTE={premier:22,/* premier changement après avoir posé le doigt */demiTour:22,/* repartir dans l'autre sens */
   pause:80,tremble:4,/* le doigt est « arrêté » s'il bouge de moins de 4 points en 80 ms */apresPause:24,/* même sens, après un arrêt */
   delai:350,suite:60/* même sens, sans arrêt : attendre 350 ms puis 60 points de plus */};
-const IMG=opt.img||'img/jeu/',SON=opt.son||'son/',CARTES=opt.perso||'img/',BUTTE=36,CALME=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const UNITE=REGLE?' $':' m',IMG=opt.img||'img/jeu/',SON=opt.son||'son/',CARTES=opt.perso||'img/',BUTTE=36,CALME=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* joueurs : carte du carrousel, feuilles de course img/jeu/<id>.webp (3/4 gauche) et <id>-dos.webp ; trois = la vue de droite a sa propre feuille */
 const JOUEURS=[{id:'arnaud',cellule:1,nom:'Arnaud',carte:'1-arnaud.jpg?v=5',mot:'« Je cours. Maintenant, on m’a rattrapé. »'},
  {id:'max',cellule:1,nom:'Max',carte:'2-max.jpg?v=5',mot:'« C’était dans le plan. »'},
@@ -17,11 +18,11 @@ let J=JOUEURS[0];try{J=JOUEURS.find(j=>j.id&&j.id==localStorage.getItem('butte-j
 const ET='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.200 7.400 8 .7-6.100 5.300 1.900 7.900L12 18.100 5 22.300l1.900-7.900L.8 9.100l8-.7z"/></svg>';
 const E=document.createElement('div');E.className='jb';E.hidden=true;E.setAttribute('role','dialog');E.setAttribute('aria-label','Mini-jeu : grimpe la Butte');
 E.innerHTML=`<div class="cadre"><canvas></canvas>
-<div class="haut"><div><p class="somme">0 $</p><p class="lieu">Butte n° 1</p></div><div><div class="etoiles" role="img" aria-label="Niveau de recherche">${ET.repeat(6)}</div><div class="outils"><button class="bm" aria-label="Pause et menu"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button></div></div></div>
+<div class="haut"><div><p class="somme">0${UNITE}</p><p class="lieu">Butte n° 1</p></div><div><div class="etoiles" role="img" aria-label="Niveau de recherche">${ET.repeat(6)}</div><div class="outils"><button class="bm" aria-label="Pause et menu"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button></div></div></div>
 <p class="annonce" aria-live="polite"></p>
 <div class="debut"><h2>Grimpe la Butte</h2><p><span class="seul"></span> Toi, tu esquives.</p><div class="glisse"><svg viewBox="0 0 220 60" aria-hidden="true"><path d="M44 10L14 30l30 20M176 10l30 20-30 20M22 30h176"/><circle cx="110" cy="30" r="19"/></svg><span>Glisse à gauche ou à droite</span></div></div>
 <div class="verdict" hidden><p></p></div>
-<div class="fin" hidden><img class="cellule" alt="" hidden><h2></h2><p class="mot"></p><p class="gain"></p><p class="det"></p><p class="rec"></p><button class="re">Rejouer</button><div class="deux"><button class="pa">Partager</button><button class="ch">Changer de joueur</button></div><button class="bx2">Quitter le jeu</button><p class="note">Un butin pour de faux. Arnaud, lui, doit vraiment les grimper.</p></div>
+<div class="fin" hidden><img class="cellule" alt="" hidden><h2></h2><p class="mot"></p><p class="gain"></p><p class="det"></p><p class="rec"></p><button class="re">Rejouer</button><div class="deux"><button class="pa">Partager</button><button class="ch">Changer de joueur</button></div><button class="bx2">Quitter le jeu</button><p class="note">${REGLE?'Un butin pour de faux. ':''}Arnaud, lui, doit vraiment les grimper.</p></div>
 <p class="compte" aria-live="assertive" hidden></p>
 <div class="menu" hidden><h2>Pause</h2><p class="etatM"></p><button class="reprendre">Reprendre</button><button class="recom">Recommencer</button><button class="ch2">Changer de joueur</button><button class="bson" aria-pressed="true">Son : <span class="on">activé</span><span class="off">coupé</span></button><button class="bx">Quitter le jeu</button></div>
 <div class="choix"><h2>Choisis ton joueur</h2><div class="carteJ"><img alt="" draggable="false"><canvas width="220" height="352" aria-hidden="true"></canvas></div><div class="rang">${JOUEURS.map((j,i)=>`<button aria-label="${j.nom}" data-i="${i}" ${j.non?'class="q">?':`style="background-image:url(${CARTES+j.carte})">`}</button>`).join('')}</div><button class="go"></button></div>
@@ -66,7 +67,7 @@ function garnir(){while(G.fait<G.cam+20){const [v,T,deux]=cran(G.fait),n=G.fait=
 /* place d'un obstacle : une trottinette va et vient entre deux couloirs, jamais dans le libre */
 const ou=(o,G)=>o.va&&!o.t?o.va*(.5-.5*Math.cos(G.t*2.100+o.ph)):o.t&&o.va?o.x:o.c;
 function nouvelle(){G=zero();cadre.classList.remove('pris');$('.verdict').hidden=true;$('.annonce').classList.remove('la');garnir();$('.fin').hidden=true;$('.image').hidden=true;$('.debut').hidden=false;$('.seul').textContent=J.seul||(J.elle?'Elle court toute seule.':'Il court tout seul.');affiche();etoiles.forEach(e=>e.classList.remove('v','neuf'))}
-function affiche(){$('.somme').textContent=G.m+' $';$('.lieu').textContent='Butte n° '+(Math.floor(G.m/BUTTE)+1)}
+function affiche(){$('.somme').textContent=G.m+UNITE;$('.lieu').textContent='Butte n° '+(Math.floor(G.m/BUTTE)+1)}
 function annonce(a,b){const n=$('.annonce');n.innerHTML='';n.append(a);const s=document.createElement('small');s.textContent=b;n.append(s);n.classList.remove('la');void n.offsetWidth;n.classList.add('la')}
 const NIV=['','Une patrouille. Et des valises partout.','Les sirènes. Des trottinettes traversent.','Les barrages. Il reste un passage.','L’hélicoptère. Il te voit.','Toutes les unités. Bonne chance.'];
 function niveau(){const n=Math.min(6,Math.floor(G.m/BUTTE)+1);if(n>G.etoiles&&G.m>0){G.etoiles=n;etoiles.forEach((e,i)=>{e.classList.toggle('v',i<n);e.classList.toggle('neuf',i==n-1)})}}
@@ -75,12 +76,14 @@ function glisser(c){if(G.etat=='fini')return;demarre();const n=Math.max(-1,Math.
 /* un choc : il trébuche et la police revient ; un second trop tôt, c'est fini */
 function heurte(o){o.x=ou(o,G);o.t=G.t;o.s=G.x>o.x?-1:1;G.choc=G.t;G.chocs++;G.ecart-=4.300;if(G.ecart<=0)return finir(PAR[o.k]);
   joue('refus');joue('coup',.9);if(G.chocs==1)annonce('Aïe','Encore un choc et ils t’attrapent.')}
-function sommet(){const b=G.m/BUTTE;G.eclat=1;joue('boum',.8);annonce(b==1?'Sommet':b+' fois la Butte',b<6?NIV[b]:b==6?'La descente ne rapporte rien.':'Plus vite.')}
+function sommet(){const b=G.m/BUTTE;G.eclat=1;joue('boum',.8);annonce(b==1?'Sommet':b+' fois la Butte',b<6?NIV[b]:b==6?REGLE?'La descente ne rapporte rien.':'Plus vite.':'Plus vite.')}
+/* « 4 Buttes · 152 m » */
+function score(m){const b=Math.floor(m/BUTTE);return b?`${b} Butte${b>1?'s':''} · ${m} m`:`${m} m`}
 function finir(par){G.etat='fini';$('.annonce').classList.remove('la');G.par=par;G.tFin=G.t;affiche();joue('refus');joue('boum',.6);const neuf=G.m>record;if(neuf){record=G.m;try{localStorage.setItem('butte-record',record)}catch(e){}}
   /* arrestation : ralenti, l'image perd ses couleurs, le verdict tombe, puis la cellule ; un toucher passe à la suite */
   const g=G,v=$('.verdict'),im=I['prison-'+J.id],c=$('.cellule');v.firstChild.textContent=J.elle?'Arrêtée':'Arrêté';cadre.classList.add('pris');
   const tombe=setTimeout(()=>{if(G===g){v.hidden=false;joue('boum',.9)}},CALME?0:380);
-  $('.fin h2').textContent=(J.elle?'Arrêtée. ':'Arrêté. ')+par;$('.mot').textContent=J.mot;$('.gain').textContent=G.m+' $';const b=Math.floor(G.m/BUTTE);$('.det').textContent=b?`${G.m} m grimpés, ${b} fois la Butte`:`${G.m} m grimpé${G.m>1?'s':''}. La Butte en fait ${BUTTE}.`;$('.rec').textContent=neuf?'Nouveau record':'Record : '+record+' $';
+  $('.fin h2').textContent=(J.elle?'Arrêtée. ':'Arrêté. ')+par;$('.mot').textContent=J.mot;const b=Math.floor(G.m/BUTTE);$('.gain').textContent=REGLE?G.m+' $':score(G.m);if(!REGLE)$('.gain').style.cssText='font-size:min(34px,8.4vw);white-space:nowrap';$('.det').textContent=b?(REGLE?`${G.m} m grimpés, ${b} fois la Butte`:''):`${G.m} m grimpé${G.m>1?'s':''}. La Butte en fait ${BUTTE}.`;$('.rec').textContent=neuf?'Nouveau record':'Record : '+record+UNITE;
   if(c.hidden=!(im&&im.complete&&im.naturalWidth)){}else c.src=im.src;
   G.suite=()=>{if(G!==g||!$('.fin').hidden)return;clearTimeout(tombe);v.hidden=true;$('.fin').classList.toggle('photo',!c.hidden);if(!c.hidden)joue('coup',.8);$('.fin').hidden=false;g.pret=performance.now()+350;setTimeout(()=>{if(G===g)prepare(g)},500)};
   G.saut=performance.now()+700;setTimeout(G.suite,CALME?900:2100)}
@@ -209,7 +212,8 @@ async function carte(){try{await document.fonts.load('60px Anton')}catch(e){}
   const k=document.createElement('canvas');k.width=1080;k.height=1920;const c=k.getContext('2d');dessine(c,1080,1920,{...G,eclat:0,ecart:1.2,x:G.cote,choc:-9});
   let g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0d0710f0');g.addColorStop(.3,'#0d071099');g.addColorStop(.48,'#0d071000');g.addColorStop(.8,'#0d071000');g.addColorStop(1,'#0d0710f0');c.fillStyle=g;c.fillRect(0,0,1080,1920);
   c.textAlign='center';c.lineJoin='round';const tx=(t,y,s,f='#fff4ec',p='Anton,Impact')=>{c.font=`${p[0]=='A'?400:600} ${s}px ${p},sans-serif`;c.lineWidth=s*.14;c.strokeStyle='#0d0710';c.strokeText(t,540,y);c.fillStyle=f;c.fillText(t,540,y)};
-  tx('Avec '+J.nom+', j’ai volé',330,84);tx(G.m+' $',570,240,'#7be06a');tx('en grimpant la Butte',680,72);
+  const nb=Math.floor(G.m/BUTTE);tx('Avec '+J.nom+(REGLE?', j’ai volé':', j’ai grimpé'),330,84);tx(G.m+UNITE,570,240,'#7be06a');
+  tx(nb?`soit ${nb} Butte${nb>1?'s':''}`:'sur la Butte',680,72);
   c.save();c.translate(540-6*39,712);const p=new Path2D('M12 1l3.200 7.400 8 .7-6.100 5.300 1.900 7.900L12 18.100 5 22.300l1.900-7.900L.8 9.100l8-.7z');for(let i=0;i<6;i++){c.save();c.translate(i*78,0);c.scale(3,3);c.lineWidth=2;c.strokeStyle='#0d0710';c.stroke(p);c.fillStyle=i<G.etoiles?'#fff':'#ffffff40';c.fill(p);c.restore()}c.restore();
   /* photo de cellule, posée sur la scène */
   const ph=I['prison-'+J.id];if(ph&&ph.width){c.save();c.shadowColor='#000a';c.shadowBlur=40;c.fillStyle='#fff4ec';c.fillRect(184,816,712,712);c.restore();c.drawImage(ph,196,828,688,688)}
@@ -251,7 +255,7 @@ $('.fin').onclick=e=>{if(!e.target.closest('button'))rejoue()};
 $('.bson').onclick=()=>{sonOn=!sonOn;$('.bson').setAttribute('aria-pressed',sonOn);if(sonOn)joue('coup',.7)};
 /* menu : la partie est figée tant qu'il est ouvert, puis repart après 3, 2, 1 */
 let compte=0;
-function pause(){if(!tourne||G.etat=='fini'||!$('.choix').hidden)return;clearInterval(compte);$('.compte').hidden=true;G.pause=true;doigt=null;$('.etatM').textContent=G.m+' $ avec '+J.nom;$('.menu').hidden=false}
+function pause(){if(!tourne||G.etat=='fini'||!$('.choix').hidden)return;clearInterval(compte);$('.compte').hidden=true;G.pause=true;doigt=null;$('.etatM').textContent=(REGLE?G.m+' $':score(G.m))+' avec '+J.nom;$('.menu').hidden=false}
 function reprendre(){$('.menu').hidden=true;if(G.etat!='court'){G.pause=false;return}const c=$('.compte'),g=G;let n=3;c.textContent=n;c.hidden=false;joue('coup',.7);clearInterval(compte);compte=setInterval(()=>{if(--n&&G===g){c.textContent=n;joue('coup',.7)}else{clearInterval(compte);c.hidden=true;g.pause=false}},550)}
 const quitteMenu=()=>{clearInterval(compte);$('.compte').hidden=true;$('.menu').hidden=true};
 $('.bm').onclick=()=>{joue('coup',.7);pause()};$('.reprendre').onclick=reprendre;$('.recom').onclick=()=>{joue('coup',.7);quitteMenu();nouvelle()};$('.ch2').onclick=()=>{joue('coup',.7);quitteMenu();choisir()};
