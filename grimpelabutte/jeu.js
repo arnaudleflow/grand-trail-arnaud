@@ -1,4 +1,4 @@
-/* Mini-jeu de la Butte. Il court tout seul ; glisser à gauche ou à droite change de couloir. 1 m = 1 $.
+/* Mini-jeu de la Butte. Il court tout seul ; glisser à gauche ou à droite change de couloir.
    Usage : const jeu = jeuButte({img:'img/jeu/', perso:'img/', son:'son/', fermer:()=>{…}}); jeu.ouvrir(); */
 function jeuButte(opt={}){
 /* réglages du glissement, en points d'écran et en millisecondes */
@@ -12,14 +12,14 @@ const JOUEURS=[{id:'arnaud',cellule:1,nom:'Arnaud',carte:'1-arnaud.jpg?v=5',mot:
  {id:'basile',cellule:1,nom:'Basile',carte:'3-basile.jpg?v=5',mot:'« On la refait ? »'},
  {id:'flore',cellule:1,nom:'Flore',elle:1,carte:'4-flore.jpg?v=5',mot:'« J’étais avec Arnaud toute la soirée. »'},
  {id:'sintra',nom:'Sintra',elle:1,chat:1,cellule:1,taille:.8,carte:'5-sintra.jpg',mot:'Elle n’a rien dit.'},
- {nom:'l’Inconnu',carte:'6-chef-du-cartel.jpg',non:'Il ne court pas.'}];
+ {nom:'l’Inconnu',carte:'6-inconnu.jpg',non:'Il ne court pas.'}];
 let J=JOUEURS[0];try{J=JOUEURS.find(j=>j.id&&j.id==localStorage.getItem('butte-joueur'))||J}catch(e){}
 const ET='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.200 7.400 8 .7-6.100 5.300 1.900 7.900L12 18.100 5 22.300l1.900-7.900L.8 9.100l8-.7z"/></svg>';
 const E=document.createElement('div');E.className='jb';E.hidden=true;E.setAttribute('role','dialog');E.setAttribute('aria-label','Mini-jeu : grimpe la Butte');
 E.innerHTML=`<div class="cadre"><canvas></canvas>
 <div class="haut"><div><p class="somme">0 $</p><p class="lieu">Butte n° 1</p></div><div><div class="etoiles" role="img" aria-label="Niveau de recherche">${ET.repeat(6)}</div><div class="outils"><button class="bm" aria-label="Pause et menu"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button></div></div></div>
 <p class="annonce" aria-live="polite"></p>
-<div class="debut"><h2>Grimpe la Butte</h2><p><span class="seul"></span> Toi, tu esquives.<br>1 m grimpé = 1 $ volé.</p><div class="glisse"><svg viewBox="0 0 220 60" aria-hidden="true"><path d="M44 10L14 30l30 20M176 10l30 20-30 20M22 30h176"/><circle cx="110" cy="30" r="19"/></svg><span>Glisse à gauche ou à droite</span></div></div>
+<div class="debut"><h2>Grimpe la Butte</h2><p><span class="seul"></span> Toi, tu esquives.</p><div class="glisse"><svg viewBox="0 0 220 60" aria-hidden="true"><path d="M44 10L14 30l30 20M176 10l30 20-30 20M22 30h176"/><circle cx="110" cy="30" r="19"/></svg><span>Glisse à gauche ou à droite</span></div></div>
 <div class="verdict" hidden><p></p></div>
 <div class="fin" hidden><img class="cellule" alt="" hidden><h2></h2><p class="mot"></p><p class="gain"></p><p class="det"></p><p class="rec"></p><button class="re">Rejouer</button><div class="deux"><button class="pa">Partager</button><button class="ch">Changer de joueur</button></div><button class="bx2">Quitter le jeu</button><p class="note">Un butin pour de faux. Arnaud, lui, doit vraiment les grimper.</p></div>
 <p class="compte" aria-live="assertive" hidden></p>
@@ -209,7 +209,7 @@ async function carte(){try{await document.fonts.load('60px Anton')}catch(e){}
   const k=document.createElement('canvas');k.width=1080;k.height=1920;const c=k.getContext('2d');dessine(c,1080,1920,{...G,eclat:0,ecart:1.2,x:G.cote,choc:-9});
   let g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0d0710f0');g.addColorStop(.3,'#0d071099');g.addColorStop(.48,'#0d071000');g.addColorStop(.8,'#0d071000');g.addColorStop(1,'#0d0710f0');c.fillStyle=g;c.fillRect(0,0,1080,1920);
   c.textAlign='center';c.lineJoin='round';const tx=(t,y,s,f='#fff4ec',p='Anton,Impact')=>{c.font=`${p[0]=='A'?400:600} ${s}px ${p},sans-serif`;c.lineWidth=s*.14;c.strokeStyle='#0d0710';c.strokeText(t,540,y);c.fillStyle=f;c.fillText(t,540,y)};
-  tx('Avec '+J.nom+', j’ai volé',330,84);tx(G.m+' $',570,240,'#7be06a');tx('au Cartel du Funiculaire',680,72);
+  tx('Avec '+J.nom+', j’ai volé',330,84);tx(G.m+' $',570,240,'#7be06a');tx('en grimpant la Butte',680,72);
   c.save();c.translate(540-6*39,712);const p=new Path2D('M12 1l3.200 7.400 8 .7-6.100 5.300 1.900 7.900L12 18.100 5 22.300l1.900-7.900L.8 9.100l8-.7z');for(let i=0;i<6;i++){c.save();c.translate(i*78,0);c.scale(3,3);c.lineWidth=2;c.strokeStyle='#0d0710';c.stroke(p);c.fillStyle=i<G.etoiles?'#fff':'#ffffff40';c.fill(p);c.restore()}c.restore();
   /* photo de cellule, posée sur la scène */
   const ph=I['prison-'+J.id];if(ph&&ph.width){c.save();c.shadowColor='#000a';c.shadowBlur=40;c.fillStyle='#fff4ec';c.fillRect(184,816,712,712);c.restore();c.drawImage(ph,196,828,688,688)}
